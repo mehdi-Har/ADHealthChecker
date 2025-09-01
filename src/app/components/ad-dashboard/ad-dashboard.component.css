@@ -1,0 +1,21 @@
+/* Clickable cards - light orange shadow with hover effect */
+.card[role="button"] {
+    box-shadow: 0 2px 8px rgba(253, 126, 20, 0.15) !important;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+  
+  .card[role="button"]:hover {
+    box-shadow: 0 8px 25px rgba(253, 126, 20, 0.35) !important;
+    transform: translateY(-2px);
+  }
+  
+  /* Non-clickable cards - grey shadow */
+  .card:not([role="button"]) {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  }
+  
+  /* Remove default Bootstrap shadow to avoid conflicts */
+  .shadow-sm {
+    box-shadow: none !important;
+  }

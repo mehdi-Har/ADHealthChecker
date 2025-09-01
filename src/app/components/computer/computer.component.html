@@ -1,0 +1,42 @@
+<div class="container-fluid py-4">
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-light border-0 d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-semibold">
+                <i class="fas fa-desktop me-2"></i>
+                Computers
+            </h6>
+            <span class="text-muted small" *ngIf="!isLoading">{{ computers.length }} items</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="p-3" *ngIf="isLoading">
+                <div class="spinner-border text-primary me-2"></div>
+                Loading computers...
+            </div>
+
+            <div class="table-responsive" *ngIf="!isLoading">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>DNS Hostname</th>
+                            <th>Operating System</th>
+                            <th>OS Version</th>
+                            <th>Last Logon</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let c of computers">
+                            <td>{{ c.name }}</td>
+                            <td>{{ c.dnsHostName }}</td>
+                            <td>{{ c.operatingSystem }}</td>
+                            <td>{{ c.operatingSystemVersion }}</td>
+                            <td>{{ c.lastLogonTimestamp ? (c.lastLogonTimestamp | date:'short') : '-' }}</td>
+                            <td>{{ c.whenCreated ? (c.whenCreated | date:'short') : '-' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

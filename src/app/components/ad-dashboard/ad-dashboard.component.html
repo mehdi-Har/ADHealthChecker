@@ -1,0 +1,344 @@
+<div class="container-fluid py-4">
+    <!-- Domain Info Card -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-gradient text-white"
+                    style="background: linear-gradient(135deg, #fd7e14, #dc3545) !important;">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Domain Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row" *ngIf="domainInfo">
+                        <div class="col-md-3">
+                            <small class="text-muted">Domain</small>
+                            <div class="fw-semibold">{{ domainInfo!.domain }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Domain Controller IP</small>
+                            <div class="fw-semibold">{{ domainInfo!.dcIp }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Server Name</small>
+                            <div class="fw-semibold">{{ domainInfo!.serverName }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted">Status</small>
+                            <div class="text-success fw-semibold">
+                                <i class="fas fa-check-circle me-1"></i>
+                                Connected
+                            </div>
+                        </div>
+                    </div>
+                    <div *ngIf="!domainInfo" class="text-center py-3">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                        Loading domain information...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Overview Tiles -->
+    <div class="row mb-4" *ngIf="health">
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-3">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">LDAP Bind Latency</div>
+                    <div class="h4 mb-0 fw-bold">{{ health.bindLatencyMs }} ms</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-3">
+            <div class="card shadow-sm border-0 rounded-3 h-100" role="button" (click)="goToGPOs()">
+                <div class="card-body">
+                    <div class="text-muted small">GPOs</div>
+                    <div class="h4 mb-0 fw-bold">{{ health.gpoCount }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-3">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Domain Functional Level</div>
+                    <div class="h5 mb-0 fw-semibold">{{ health.domainFunctionality || '-' }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-3">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Forest Functional Level</div>
+                    <div class="h5 mb-0 fw-semibold">{{ health.forestFunctionality || '-' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-3">
+            <div class="card shadow-sm border-0 rounded-3 h-100" role="button" (click)="goToComputers()">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center"
+                                style="width: 48px; height: 48px;">
+                                <i class="fas fa-desktop text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="text-muted small">Total Computers</div>
+                            <div class="h4 mb-0 fw-bold">
+                                <span *ngIf="!isLoadingStats">{{ dashboardStats?.totalComputers || 0 }}</span>
+                                <span *ngIf="isLoadingStats" class="spinner-border spinner-border-sm"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-3">
+            <div class="card shadow-sm border-0 rounded-3 h-100" role="button" (click)="goToUsers()">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center"
+                                style="width: 48px; height: 48px;">
+                                <i class="fas fa-users text-success"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="text-muted small">Total Users</div>
+                            <div class="h4 mb-0 fw-bold">
+                                <span *ngIf="!isLoadingStats">{{ dashboardStats?.totalUsers || 0 }}</span>
+                                <span *ngIf="isLoadingStats" class="spinner-border spinner-border-sm"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-3">
+            <div class="card shadow-sm border-0 rounded-3 h-100" role="button" (click)="goToGroups()">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-warning bg-opacity-10 d-flex align-items-center justify-content-center"
+                                style="width: 48px; height: 48px;">
+                                <i class="fas fa-layer-group text-warning"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="text-muted small">Total Groups</div>
+                            <div class="h4 mb-0 fw-bold">
+                                <span *ngIf="!isLoadingStats">{{ dashboardStats?.totalGroups || 0 }}</span>
+                                <span *ngIf="isLoadingStats" class="spinner-border spinner-border-sm"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-3">
+            <div class="card shadow-sm border-0 rounded-3 h-100" role="button" (click)="goToOUs()">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-info bg-opacity-10 d-flex align-items-center justify-content-center"
+                                style="width: 48px; height: 48px;">
+                                <i class="fas fa-sitemap text-info"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="text-muted small">Organizational Units</div>
+                            <div class="h4 mb-0 fw-bold">
+                                <span *ngIf="!isLoadingStats">{{ dashboardStats?.totalOUs || 0 }}</span>
+                                <span *ngIf="isLoadingStats" class="spinner-border spinner-border-sm"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Statistics -->
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-header bg-light border-0">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        User Statistics
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center" *ngIf="!isLoadingStats && dashboardStats">
+                        <div class="col-4">
+                            <div class="border-end">
+                                <div class="h3 fw-bold text-success mb-1">{{ dashboardStats!.activeUsers }}</div>
+                                <div class="text-muted small">Active Users</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="border-end">
+                                <div class="h3 fw-bold text-danger mb-1">{{ dashboardStats!.disabledUsers }}</div>
+                                <div class="text-muted small">Disabled Users</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="h3 fw-bold text-warning mb-1">{{ dashboardStats!.lastLogonUsers }}</div>
+                            <div class="text-muted small">Recent Logins</div>
+                        </div>
+                    </div>
+                    <div *ngIf="isLoadingStats" class="text-center py-4">
+                        <div class="spinner-border text-primary me-2"></div>
+                        Loading statistics...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-header bg-light border-0">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="fas fa-server me-2"></i>
+                        Infrastructure
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted">Domain Controllers</span>
+                        <span class="badge bg-primary rounded-pill">
+                            {{ dashboardStats?.domainControllers || 0 }}
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted">Connection Status</span>
+                        <span class="badge bg-success rounded-pill">Active</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Last Sync</span>
+                        <span class="text-muted small">{{ currentTime }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Details -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-header bg-light border-0">
+                    <h6 class="mb-0 fw-semibold"><i class="fas fa-network-wired me-2"></i>Ports</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6 mb-2" *ngFor="let port of (health!.ports | keyvalue)">
+                            <span class="text-muted">TCP {{ port.key }}</span>
+                            <span class="badge ms-2" [ngClass]="port.value ? 'bg-success' : 'bg-danger'">{{ port.value ?
+                                'Open' : 'Closed' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-header bg-light border-0">
+                    <h6 class="mb-0 fw-semibold"><i class="fas fa-globe me-2"></i>DNS SRV Records</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12 mb-2" *ngFor="let srv of (health!.dnsSrv | keyvalue)">
+                            <span class="text-muted">{{ srv.key }}</span>
+                            <span class="badge ms-2" [ngClass]="srv.value ? 'bg-success' : 'bg-danger'">{{ srv.value ?
+                                'Present' : 'Missing' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-header bg-light border-0">
+                    <h6 class="mb-0 fw-semibold"><i class="fas fa-user-shield me-2"></i>FSMO Role Holders</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12" *ngFor="let role of (health!.fsmo | keyvalue)">
+                            <div class="d-flex justify-content-between border-bottom py-1">
+                                <span class="text-muted">{{ role.key }}</span>
+                                <span class="fw-semibold">{{ role.value || '-' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-header bg-light border-0">
+                    <h6 class="mb-0 fw-semibold"><i class="fas fa-key me-2"></i>Password/Lockout Policy</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12" *ngFor="let pol of (health!.passwordPolicy | keyvalue)">
+                            <div class="d-flex justify-content-between border-bottom py-1">
+                                <span class="text-muted">{{ pol.key }}</span>
+                                <span class="fw-semibold">{{ pol.value || '-' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-light border-0">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="fas fa-bolt me-2"></i>
+                        Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6 mb-2">
+                            <button class="btn btn-outline-primary btn-sm w-100" (click)="refreshStats()">
+                                <i class="fas fa-sync-alt me-1"></i>
+                                Refresh Data
+                            </button>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-2">
+                            <button class="btn btn-outline-secondary btn-sm w-100" (click)="exportReport()"
+                                [disabled]="isGeneratingReport">
+                                <i class="fas fa-download me-1" [class.fa-spin]="isGeneratingReport"></i>
+                                <span *ngIf="!isGeneratingReport">Export Report</span>
+                                <span *ngIf="isGeneratingReport">Generating...</span>
+                            </button>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-2">
+                            <button class="btn btn-outline-warning btn-sm w-100" (click)="goToHealth()">
+                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                Health Check
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

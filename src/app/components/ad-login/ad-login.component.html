@@ -1,0 +1,136 @@
+<div class="min-vh-100 bg-gradient" style="background: linear-gradient(135deg, #fff5f2 0%, #ffffff 50%, #fff5f2 100%);">
+    <div class="container-fluid h-100">
+        <div class="row h-100 justify-content-center align-items-center">
+            <div class="col-md-6 col-lg-4 col-xl-4">
+
+                <!-- Header -->
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-gradient rounded-circle shadow-lg mb-3"
+                        style="width: 64px; height: 64px; background: linear-gradient(135deg, #fd7e14, #dc3545) !important;">
+                        <i class="fas fa-shield-alt text-white" style="font-size: 2rem;"></i>
+                    </div>
+                    <h1 class="h3 fw-bold text-dark mb-2">AD Health Checker</h1>
+                    <p class="text-muted mb-3">Orange Cyberdefense</p>
+                    <div class="mx-auto bg-gradient rounded"
+                        style="width: 96px; height: 4px; background: linear-gradient(90deg, #fd7e14, #dc3545) !important;">
+                    </div>
+                </div>
+
+                <!-- Main Card -->
+                <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                    <!-- Card Header -->
+                    <div class="card-header bg-gradient text-white p-4"
+                        style="background: linear-gradient(135deg, #fd7e14, #dc3545) !important;">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-server me-2"></i>
+                            <div>
+                                <h5 class="card-title mb-1 fw-semibold">Active Directory Authentication</h5>
+                                <small class="text-white-50">Connect with your domain administrator credentials</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="card-body p-4">
+                        <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+
+                            <!-- Domain Input -->
+                            <div class="mb-3">
+                                <label for="domain" class="form-label fw-medium">Domain</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-server text-muted"></i>
+                                    </span>
+                                    <input type="text" class="form-control border-start-0 bg-light focus-ring"
+                                        id="domain" name="domain" [(ngModel)]="formData.domain"
+                                        placeholder="example.local" required>
+                                </div>
+                            </div>
+                            <!-- IP Address Input -->
+                            <div class="mb-3">
+                                <label for="ipAddress" class="form-label fw-medium">Domain Controller IP</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-network-wired text-muted"></i>
+                                    </span>
+                                    <input type="text" class="form-control border-start-0 bg-light focus-ring"
+                                        id="ipAddress" name="ipAddress" [(ngModel)]="formData.ipAddress"
+                                        placeholder="192.168.1.10" required>
+                                </div>
+                            </div>
+                            <!-- Username Input -->
+                            <div class="mb-3">
+                                <label for="username" class="form-label fw-medium">Username</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-user text-muted"></i>
+                                    </span>
+                                    <input type="text" class="form-control border-start-0 bg-light focus-ring"
+                                        id="username" name="username" [(ngModel)]="formData.username"
+                                        placeholder="administrator" required>
+                                </div>
+                            </div>
+
+                            <!-- Password Input -->
+                            <div class="mb-4">
+                                <label for="password" class="form-label fw-medium">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0">
+                                        <i class="fas fa-lock text-muted"></i>
+                                    </span>
+                                    <input [type]="showPassword ? 'text' : 'password'"
+                                        class="form-control border-start-0 border-end-0 bg-light focus-ring"
+                                        id="password" name="password" [(ngModel)]="formData.password"
+                                        placeholder="••••••••" required>
+                                    <button type="button" class="btn btn-outline-secondary border-start-0 bg-light"
+                                        (click)="togglePasswordVisibility()">
+                                        <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Status Message -->
+                            <div *ngIf="authStatus" class="alert mb-4"
+                                [class.alert-success]="authStatus!.type === 'success'"
+                                [class.alert-danger]="authStatus!.type === 'error'">
+                                <i
+                                    [class]="authStatus!.type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-triangle'"></i>
+                                {{ authStatus!.message }}
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn btn-lg w-100 text-white fw-semibold shadow-sm"
+                                style="background: linear-gradient(135deg, #fd7e14, #dc3545);"
+                                [disabled]="isLoading || !loginForm.form.valid">
+                                <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+                                <i *ngIf="!isLoading" class="fas fa-shield-alt me-2"></i>
+                                {{ isLoading ? 'Connecting...' : 'Connect to AD' }}
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Card Footer -->
+                    <div class="card-footer bg-light border-0 p-4">
+                        <div class="d-flex justify-content-between align-items-center text-muted small">
+                            <span><i class="fas fa-lock me-1"></i> Secure Connection</span>
+                            <span>
+                                <span
+                                    class="badge bg-success rounded-pill me-1 animate__animated animate__pulse animate__infinite"></span>
+                                SSL Encrypted
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Notice -->
+                <div class="text-center mt-4">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Your credentials are securely transmitted and used only for AD queries
+                    </small>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

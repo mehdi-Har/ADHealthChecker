@@ -1,0 +1,54 @@
+<div class="container-fluid py-4">
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-light border-0 d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-semibold">
+                <i class="fas fa-layer-group me-2"></i>
+                Groups
+            </h6>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-muted small" *ngIf="!isLoading">{{ total }} total</span>
+                <div class="btn-group btn-group-sm" role="group">
+                    <button class="btn btn-outline-secondary" (click)="prevPage()" [disabled]="page === 1 || isLoading">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span class="btn btn-light disabled">Page {{ page }} / {{ totalPages }}</span>
+                    <button class="btn btn-outline-secondary" (click)="nextPage()"
+                        [disabled]="page === totalPages || isLoading">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="p-3" *ngIf="isLoading">
+                <div class="spinner-border text-primary me-2"></div>
+                Loading groups...
+            </div>
+
+            <div class="table-responsive" *ngIf="!isLoading">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Common Name</th>
+                            <th>SamAccountName</th>
+                            <th>Description</th>
+                            <th>Members</th>
+                            <th>Created</th>
+                            <th>Modified</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let g of groups">
+                            <td>{{ g.cn }}</td>
+                            <td>{{ g.samAccountName }}</td>
+                            <td>{{ g.description }}</td>
+                            <td>{{ g.memberCount }}</td>
+                            <td>{{ g.whenCreated ? (g.whenCreated | date:'short') : '-' }}</td>
+                            <td>{{ g.whenChanged ? (g.whenChanged | date:'short') : '-' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
